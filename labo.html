@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labo Ta'minot — Aktual Vazifalar</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚚</text></svg>">
+    <style>
+        body { background-color: #f4f6f9; }
+        .table-card {
+            border-radius: 14px;
+            border: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+        .table thead th {
+            background-color: #212529;
+            color: #ffc107;
+            font-weight: 600;
+            border: none;
+            padding: 14px 12px;
+            white-space: nowrap;
+        }
+        .table tbody td {
+            vertical-align: middle;
+            padding: 14px 12px;
+        }
+        /* Pastki o'ng burchakdagi suzuvchi tugma */
+        .fab-add-btn {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            background: linear-gradient(135deg, #ffc107, #e0a800);
+            color: #111;
+            font-weight: 700;
+            font-size: 1.05rem;
+            padding: 14px 24px;
+            border-radius: 50px;
+            border: none;
+            box-shadow: 0 8px 25px rgba(255, 193, 7, 0.45);
+            z-index: 1050;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.25s ease;
+        }
+        .fab-add-btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 12px 30px rgba(255, 193, 7, 0.6);
+            color: #000;
+        }
+        .badge-zaril { background-color: #dc3545; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; }
+        .badge-kerak { background-color: #ffc107; color: #000; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; }
+        .badge-shukunlarda { background-color: #198754; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center fw-bold text-warning fs-4" href="index.html">
+                <img src="logo.png" alt="Uz Brend" class="me-2" style="height: 40px; width: auto;" onerror="this.style.display='none'">
+                <span>Labo Ta'minot</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Bosh sahifa</a></li>
+                    <li class="nav-item"><a class="nav-link active fw-bold text-warning" href="labo.html">Aktual Vazifalar</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-outline-light btn-sm px-3 text-white" href="arxiv_labo.html">
+                            <i class="fa-solid fa-box-archive me-1 text-warning"></i> Arxiv
+                        </a>
+                    </li>
+                    <li class="nav-item ms-lg-2">
+                        <button id="adminToggleBtn" class="btn btn-sm btn-outline-warning" onclick="openAdminLogin()">
+                            <i class="fa-solid fa-lock me-1"></i> Admin
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ASOSIY JADVAL QISMI -->
+    <div class="container py-4 mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h2 class="fw-bold mb-1"><i class="fa-solid fa-truck-pickup text-warning me-2"></i>Labo uchun aktual buyurtmalar</h2>
+                <p class="text-muted mb-0 small">Zavod ta'minoti uchun olib kelinishi kerak bo'lgan ehtiyot qismlar va mahsulotlar ro'yxati</p>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary" onclick="loadTasks()">
+                <i class="fa-solid fa-rotate-right me-1"></i> Yangilash
+            </button>
+        </div>
+
+        <div class="card table-card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Sana va soat</th>
+                            <th>Buyurtmachi</th>
+                            <th>Mahsulot</th>
+                            <th>Qayerdan olib kelish kerak</th>
+                            <th>Zarurati</th>
+                            <th id="adminActionHeader" style="display: none;">Boshqaruv (Admin)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tasksTableBody">
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <div class="spinner-border text-warning spinner-border-sm me-2"></div> Ma'lumotlar yuklanmoqda...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- PASTKI O'NG BURCHAKDAGI TUGMA -->
+    <button class="fab-add-btn" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+        <i class="fa-solid fa-plus fs-5"></i>
+        <span>Laboga vazifa qo'shish</span>
+    </button>
+
+    <!-- 1-MODAL: YANGI VAZIFA QO'SHISH -->
+    <div class="modal fade" id="addTaskModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-dark text-warning">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-cart-plus me-2"></i>Laboga yangi vazifa qo'shish</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="addTaskForm">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Buyurtmachi (Ismingiz):*</label>
+                            <input type="text" id="t_customer" class="form-control" required placeholder="Masalan: Usta Alisher, Mexanik, Oshpaz">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Mahsulot nomi va soni:*</label>
+                            <input type="text" id="t_product" class="form-control" required placeholder="Masalan: 13 lik bolt-gayka 20 ta, 102 podshipnik">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Qayerdan olib kelish kerak:*</label>
+                            <input type="text" id="t_location" class="form-control" required placeholder="Masalan: Rishton bozori, Avtozapchast do'koni, Oziq-ovqat">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-bold d-block">Zarurati:*</label>
+                            <div class="d-flex flex-column gap-2 mt-2">
+                                <div class="form-check p-2 border rounded-3 bg-light">
+                                    <input class="form-check-input ms-1 me-2" type="radio" name="t_urgency" id="urg1" value="Zaril" required>
+                                    <label class="form-check-label fw-bold text-danger" for="urg1">🔴 Zaril (Zudlik bilan kerak)</label>
+                                </div>
+                                <div class="form-check p-2 border rounded-3 bg-light">
+                                    <input class="form-check-input ms-1 me-2" type="radio" name="t_urgency" id="urg2" value="Kerak" checked>
+                                    <label class="form-check-label fw-bold text-dark" for="urg2">🟡 Kerak (Bugun-erta kerak)</label>
+                                </div>
+                                <div class="form-check p-2 border rounded-3 bg-light">
+                                    <input class="form-check-input ms-1 me-2" type="radio" name="t_urgency" id="urg3" value="Shu kunlarda olib kelish kerak">
+                                    <label class="form-check-label fw-bold text-success" for="urg3">🟢 Shu kunlarda olib kelish kerak</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                        <button type="submit" id="saveTaskBtn" class="btn btn-warning fw-bold px-4">Ro'yxatga qo'shish</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2-MODAL: ADMIN KIRISH (PIN) -->
+    <div class="modal fade" id="adminPinModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-dark text-warning">
+                    <h6 class="modal-title fw-bold"><i class="fa-solid fa-key me-2"></i>Admin kirish</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="adminPinForm">
+                    <div class="modal-body">
+                        <label class="form-label small fw-bold">Maxsus PIN-kodni kiriting:</label>
+                        <input type="password" id="adminPinInput" class="form-control text-center fs-5" required placeholder="****">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" id="pinSubmitBtn" class="btn btn-warning w-100 fw-bold">Tasdiqlash</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3-MODAL: BAJARILDI (SUMMA KIRITISH) -->
+    <div class="modal fade" id="doneModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-circle-check me-2"></i>Vazifa bajarildi</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="doneForm">
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="doneTaskId">
+                        <p class="mb-2">Mahsulot: <strong id="doneProductName"></strong></p>
+                        <label class="form-label fw-bold">Necha so'm mablag' ketdi?*</label>
+                        <div class="input-group">
+                            <input type="number" id="doneCostInput" class="form-control form-control-lg" required min="0" placeholder="Masalan: 150000">
+                            <span class="input-group-text fw-bold">so'm</span>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                        <button type="submit" id="doneSubmitBtn" class="btn btn-success fw-bold px-4">Arxivga o'tkazish</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4-MODAL: RAD ETILDI (SABAB KIRITISH) -->
+    <div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-circle-xmark me-2"></i>Vazifani rad etish</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="rejectForm">
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="rejectTaskId">
+                        <p class="mb-2">Mahsulot: <strong id="rejectProductName"></strong></p>
+                        <label class="form-label fw-bold">Qaysi sabab bilan rad etildi?*</label>
+                        <textarea id="rejectReasonInput" class="form-control" rows="3" required placeholder="Masalan: Bozorda yo'q ekan / Skladimizda bor ekan"></textarea>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                        <button type="submit" id="rejectSubmitBtn" class="btn btn-danger fw-bold px-4">Rad etish va Arxivlash</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // GOOGLE APPS SCRIPT WEB APP URL MANZILINI SHU YERGA QO'YING:
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxAMLWMn_XOGQ5W9nqmOBQH418G2iYyovp_oqu2DzYgo-5Sb210U2DW3r7MSWh_1ds/exec";
+
+        let adminPin = sessionStorage.getItem('labo_admin_pin') || "";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateAdminUI();
+            loadTasks();
+        });
+
+        function updateAdminUI() {
+            const btn = document.getElementById('adminToggleBtn');
+            const th = document.getElementById('adminActionHeader');
+            if (adminPin) {
+                btn.className = "btn btn-sm btn-success fw-bold";
+                btn.innerHTML = '<i class="fa-solid fa-unlock me-1"></i> Admin (Chiqish)';
+                th.style.display = "table-cell";
+            } else {
+                btn.className = "btn btn-sm btn-outline-warning";
+                btn.innerHTML = '<i class="fa-solid fa-lock me-1"></i> Admin';
+                th.style.display = "none";
+            }
+        }
+
+        function openAdminLogin() {
+            if (adminPin) {
+                if (confirm("Admin rejimidan chiqasizmi?")) {
+                    adminPin = "";
+                    sessionStorage.removeItem('labo_admin_pin');
+                    updateAdminUI();
+                    loadTasks();
+                }
+            } else {
+                new bootstrap.Modal(document.getElementById('adminPinModal')).show();
+            }
+        }
+
+        // Google Apps Script POST so'rov yuborish yordamchisi
+        async function postToSheets(payload) {
+            const res = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        }
+
+        // Admin PIN tekshirish
+        document.getElementById('adminPinForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('pinSubmitBtn');
+            btn.disabled = true;
+            btn.innerText = "Tekshirilmoqda...";
+
+            const pin = document.getElementById('adminPinInput').value;
+            try {
+                const data = await postToSheets({ action: 'auth', pin: pin });
+                if (data.ok) {
+                    adminPin = pin;
+                    sessionStorage.setItem('labo_admin_pin', pin);
+                    bootstrap.Modal.getInstance(document.getElementById('adminPinModal')).hide();
+                    document.getElementById('adminPinInput').value = "";
+                    updateAdminUI();
+                    loadTasks();
+                } else {
+                    alert("Parol noto'g'ri!");
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Tasdiqlash";
+            }
+        });
+
+        // Aktual vazifalarni yuklash
+        async function loadTasks() {
+            const tbody = document.getElementById('tasksTableBody');
+            try {
+                const res = await fetch(SCRIPT_URL);
+                const json = await res.json();
+                const activeItems = (json.data || []).filter(item => item.status === 'active');
+
+                if (activeItems.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-5 text-muted">Hozircha aktual vazifalar yo'q. Yangi vazifa qo'shish uchun pastdagi tugmani bosing.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = activeItems.map((item, index) => {
+                    let badgeClass = "badge-kerak";
+                    if (item.urgency === "Zaril") badgeClass = "badge-zaril";
+                    if (item.urgency.includes("Shu kunlarda")) badgeClass = "badge-shukunlarda";
+
+                    const safeProd = item.product.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                    const adminCols = adminPin ? `
+                        <td class="text-nowrap">
+                            <button class="btn btn-sm btn-success me-1" onclick="openDoneModal('${item.id}', '${safeProd}')">
+                                <i class="fa-solid fa-check"></i> Bajarildi
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="openRejectModal('${item.id}', '${safeProd}')">
+                                <i class="fa-solid fa-xmark"></i> Rad etildi
+                            </button>
+                        </td>
+                    ` : '';
+
+                    return `
+                        <tr>
+                            <td class="fw-bold">${index + 1}</td>
+                            <td class="text-muted small text-nowrap">${item.date}</td>
+                            <td class="fw-semibold">${item.customer}</td>
+                            <td class="fw-bold text-dark">${item.product}</td>
+                            <td><i class="fa-solid fa-location-dot text-primary me-1"></i> ${item.location}</td>
+                            <td><span class="${badgeClass}">${item.urgency}</span></td>
+                            ${adminCols}
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">Google Sheets bilan ulanishda xatolik yuz berdi.</td></tr>`;
+            }
+        }
+
+        // Yangi vazifa qo'shish
+        document.getElementById('addTaskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveTaskBtn');
+            btn.disabled = true;
+            btn.innerText = "Saqlanmoqda...";
+
+            const payload = {
+                action: 'add',
+                customer: document.getElementById('t_customer').value,
+                product: document.getElementById('t_product').value,
+                location: document.getElementById('t_location').value,
+                urgency: document.querySelector('input[name="t_urgency"]:checked').value
+            };
+
+            try {
+                const data = await postToSheets(payload);
+                if (data.ok) {
+                    document.getElementById('addTaskForm').reset();
+                    bootstrap.Modal.getInstance(document.getElementById('addTaskModal')).hide();
+                    loadTasks();
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Ro'yxatga qo'shish";
+            }
+        });
+
+        // Bajarildi modalini ochish
+        function openDoneModal(id, product) {
+            document.getElementById('doneTaskId').value = id;
+            document.getElementById('doneProductName').innerText = product;
+            document.getElementById('doneCostInput').value = "";
+            new bootstrap.Modal(document.getElementById('doneModal')).show();
+        }
+
+        document.getElementById('doneForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('doneSubmitBtn');
+            btn.disabled = true;
+            btn.innerText = "Saqlanmoqda...";
+
+            const id = document.getElementById('doneTaskId').value;
+            const cost = document.getElementById('doneCostInput').value;
+
+            try {
+                const data = await postToSheets({ action: 'update_status', pin: adminPin, id: id, status: 'done', cost: cost });
+                if (data.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('doneModal')).hide();
+                    loadTasks();
+                } else {
+                    alert(data.error || "Xatolik");
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Arxivga o'tkazish";
+            }
+        });
+
+        // Rad etildi modalini ochish
+        function openRejectModal(id, product) {
+            document.getElementById('rejectTaskId').value = id;
+            document.getElementById('rejectProductName').innerText = product;
+            document.getElementById('rejectReasonInput').value = "";
+            new bootstrap.Modal(document.getElementById('rejectModal')).show();
+        }
+
+        document.getElementById('rejectForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('rejectSubmitBtn');
+            btn.disabled = true;
+            btn.innerText = "Saqlanmoqda...";
+
+            const id = document.getElementById('rejectTaskId').value;
+            const reason = document.getElementById('rejectReasonInput').value;
+
+            try {
+                const data = await postToSheets({ action: 'update_status', pin: adminPin, id: id, status: 'rejected', reason: reason });
+                if (data.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('rejectModal')).hide();
+                    loadTasks();
+                } else {
+                    alert(data.error || "Xatolik");
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Rad etish va Arxivlash";
+            }
+        });
+    </script>
+</body>
+</html>
