@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shoxrux Avtopark — Uz Brend G'ishtlari</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚛</text></svg>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        main { flex: 1; }
+
+        /* Yuqori 4 ta tezkor amal tugmalari */
+        .quick-action-btn {
+            border-radius: 14px;
+            padding: 14px 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            height: 100%;
+        }
+        .quick-action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.14);
+        }
+        .quick-action-btn i { font-size: 1.6rem; }
+
+        /* Vazifa Card dizayni */
+        .task-card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            transition: transform 0.2s ease;
+            border-top: 5px solid #ffc107;
+            background: #fff;
+        }
+        .task-card:hover {
+            transform: translateY(-3px);
+        }
+        .car-badge {
+            background: #212529;
+            color: #ffc107;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+        }
+        .driver-badge {
+            background: #e9ecef;
+            color: #212529;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed #e9ecef;
+            font-size: 0.95rem;
+        }
+        .info-row:last-child { border-bottom: none; }
+
+        /* Kirim-Chiqim hisobot kartochkalari */
+        .finance-box {
+            border-radius: 14px;
+            padding: 14px 16px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+
+        /* Pastki o'ng burchakdagi Admin tugmasi */
+        .fab-add-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: linear-gradient(135deg, #212529, #343a40);
+            color: #ffc107;
+            font-weight: 700;
+            padding: 14px 22px;
+            border-radius: 50px;
+            border: 2px solid #ffc107;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            z-index: 1050;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.25s ease;
+        }
+        .fab-add-btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            background: #ffc107;
+            color: #000;
+        }
+
+        /* Footer uslublari */
+        .author { text-decoration: none; color: #b6b4b4; transition: all 0.2s ease; }
+        .author:hover { color: #fff; }
+        footer a { transition: color 0.3s ease, transform 0.2s ease; display: inline-block; }
+        footer a:hover { color: #ffc107 !important; transform: translateX(3px); }
+    </style>
+</head>
+<body>
+
+    <!-- 1. NAVIGATION BAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center fw-bold text-warning fs-3" href="avtopark.html">
+                <img src="logo.png" alt="Uz Brend Logo" class="me-2" style="height: 45px; width: auto; object-fit: contain;">
+                <span style="color: #910e0d;">Uz Brend G'ishtlari</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    <li class="nav-item"><a class="nav-link active fw-bold text-warning" href="avtopark.html">Avtopark (Shoxrux)</a></li>
+                    <li class="nav-item">
+                        <button class="btn btn-outline-success btn-sm fw-bold px-3 text-white" onclick="openFinanceReport()">
+                            <i class="fa-solid fa-chart-pie me-1 text-warning"></i> Kirim-Chiqim
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn btn-warning btn-sm fw-bold px-3 text-dark" data-bs-toggle="modal" data-bs-target="#archiveMenuModal">
+                            <i class="fa-solid fa-box-archive me-1"></i> Arxiv
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ASOSIY ISHCHI OYNA -->
+    <main class="container py-4 mb-5">
+        <!-- 4 TA TEZKOR TUGMA -->
+        <div class="row g-2 g-md-3 mb-4">
+            <div class="col-6 col-md-3">
+                <button class="quick-action-btn bg-primary text-white w-100" data-bs-toggle="modal" data-bs-target="#metanModal">
+                    <i class="fa-solid fa-gas-pump"></i>
+                    <span>Metan</span>
+                </button>
+            </div>
+            <div class="col-6 col-md-3">
+                <button class="quick-action-btn bg-danger text-white w-100" data-bs-toggle="modal" data-bs-target="#expenseModal">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    <span>Chiqim qo'shish</span>
+                </button>
+            </div>
+            <div class="col-6 col-md-3">
+                <button class="quick-action-btn bg-success text-white w-100" data-bs-toggle="modal" data-bs-target="#advanceModal">
+                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                    <span>Avans qo'shish</span>
+                </button>
+            </div>
+            <div class="col-6 col-md-3">
+                <button class="quick-action-btn bg-warning text-dark w-100" data-bs-toggle="modal" data-bs-target="#soilModal">
+                    <i class="fa-solid fa-mound"></i>
+                    <span>Tuproq reysini kiritish</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- SARLAVHA VA YANGILASH -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0"><i class="fa-solid fa-list-check text-warning me-2"></i>Aktual vazifalar</h4>
+            <button class="btn btn-sm btn-outline-dark" onclick="loadTasks()">
+                <i class="fa-solid fa-rotate-right me-1"></i> Yangilash
+            </button>
+        </div>
+
+        <!-- VAZIFALAR KARTALARI (CARDS) -->
+        <div id="tasksContainer" class="row g-3">
+            <div class="col-12 text-center py-5 text-muted">
+                <div class="spinner-border text-warning spinner-border-sm me-2"></div> Vazifalar yuklanmoqda...
+            </div>
+        </div>
+    </main>
+
+    <!-- PASTKI O'NG BURCHAKDAGI TUGMA -->
+    <button class="fab-add-btn" onclick="openNewTaskModal()">
+        <i class="fa-solid fa-plus fs-5"></i>
+        <span>Vazifa berish</span>
+    </button>
+
+    <!-- ================= MODALLAR ================= -->
+
+    <!-- ADMIN PIN TEKSHIRISH MODALI (Kirim-Chiqim uchun) -->
+    <div class="modal fade" id="financePinModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-dark text-warning">
+                    <h6 class="modal-title fw-bold"><i class="fa-solid fa-lock me-2"></i>Faqat Admin (Shoxrux)</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="financePinForm">
+                    <div class="modal-body p-4">
+                        <label class="form-label small fw-bold">Kirim-Chiqim hisobotini ochish uchun PIN-kodni kiriting:</label>
+                        <input type="password" id="fin_pin_input" class="form-control text-center fs-5" required placeholder="****">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" id="btnVerifyFinPin" class="btn btn-warning w-100 fw-bold">Kirish</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- KIRIM-CHIQIM VA SOF FOYDA HISOBOTI MODALI -->
+    <div class="modal fade" id="financeReportModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-dark text-warning">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-chart-line me-2"></i>Kirim-Chiqim va Sof Foyda Hisoboti</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="finLoader" class="text-center py-5">
+                        <div class="spinner-border text-warning me-2"></div> Barcha jadvallar hisoblanmoqda...
+                    </div>
+
+                    <div id="finContent" style="display: none;">
+                        <!-- 1. UMUMIY HISOBOT -->
+                        <h6 class="fw-bold text-uppercase text-muted mb-3"><i class="fa-solid fa-globe me-1"></i> Umumiy (Barcha vaqt uchun)</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="finance-box border-start border-4 border-success">
+                                    <small class="text-muted d-block">Umumiy Kirim (G'isht):</small>
+                                    <span class="fs-5 fw-bold text-success" id="allTimeIncome">0 so'm</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="finance-box border-start border-4 border-danger">
+                                    <small class="text-muted d-block">Umumiy Chiqim:</small>
+                                    <span class="fs-5 fw-bold text-danger" id="allTimeExpense">0 so'm</span>
+                                    <div class="small text-muted mt-1" id="allTimeExpDetail" style="font-size: 0.78rem;"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="finance-box bg-dark text-white border-start border-4 border-warning">
+                                    <small class="text-warning d-block">Umumiy Sof Foyda:</small>
+                                    <span class="fs-5 fw-bold" id="allTimeProfit">0 so'm</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- 2. OYLIK HISOBOT -->
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                            <h6 class="fw-bold text-uppercase text-muted mb-0"><i class="fa-solid fa-calendar-days me-1"></i> Oylik hisobot</h6>
+                            <select id="monthSelector" class="form-select form-select-sm fw-bold border-dark" style="width: auto;" onchange="renderMonthlyStats()"></select>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="finance-box border-start border-4 border-success">
+                                    <small class="text-muted d-block">Oylik Kirim:</small>
+                                    <span class="fs-5 fw-bold text-success" id="monthIncome">0 so'm</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="finance-box border-start border-4 border-danger">
+                                    <small class="text-muted d-block">Oylik Chiqim:</small>
+                                    <span class="fs-5 fw-bold text-danger" id="monthExpense">0 so'm</span>
+                                    <div class="small text-muted mt-1" id="monthExpDetail" style="font-size: 0.78rem;"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="finance-box bg-warning bg-opacity-25 border-start border-4 border-warning">
+                                    <small class="text-dark fw-bold d-block">Oylik Sof Foyda:</small>
+                                    <span class="fs-5 fw-bold text-dark" id="monthProfit">0 so'm</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light justify-content-between">
+                    <button type="button" class="btn btn-sm btn-outline-dark" onclick="calculateFinances()">
+                        <i class="fa-solid fa-rotate-right me-1"></i> Qayta hisoblash
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 0. ARXIV MENYU MODALI (5 ta bo'lim) -->
+    <div class="modal fade" id="archiveMenuModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-dark text-warning">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-folder-open me-2"></i>Arxiv bo'limini tanlang</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 d-grid gap-3">
+                    <a href="arxiv_kirimlar.html" class="btn btn-outline-success btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
+                        <span><i class="fa-solid fa-bricks me-2"></i> Kirimlar (G'isht reyslari)</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                    <a href="arxiv_chiqimlar.html" class="btn btn-outline-danger btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
+                        <span><i class="fa-solid fa-wrench me-2"></i> Chiqimlar (Zapchast/Xarajat)</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                    <a href="arxiv_tuproq.html" class="btn btn-outline-warning text-dark btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
+                        <span><i class="fa-solid fa-truck-ramp-box me-2"></i> Tuproqlar reysi</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                    <a href="arxiv_metan.html" class="btn btn-outline-primary btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
+                        <span><i class="fa-solid fa-gas-pump me-2"></i> Metan chiqimlari</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                    <a href="arxiv_avanslar.html" class="btn btn-outline-dark btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
+                        <span><i class="fa-solid fa-money-bill-wave me-2"></i> Avanslar</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. YANGI VAZIFA QO'SHISH MODALI (Shoxrux uchun) -->
+    <div class="modal fade" id="addTaskModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-dark text-warning">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-truck-fast me-2"></i>Haydovchiga vazifa berish</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="addTaskForm">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-danger">Admin PIN-kod (Shoxrux):*</label>
+                            <input type="password" id="task_pin" class="form-control" required placeholder="Parolni kiriting">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold">1. Haydovchi:*</label>
+                                <select id="task_driver" class="form-select driver-select-all" required></select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">2. Mashina raqami:*</label>
+                                <select id="task_car" class="form-select car-select" required></select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold">3. G'isht turi:*</label>
+                                <select id="task_brick" class="form-select" required>
+                                    <option value="Poltara">Poltara</option>
+                                    <option value="Standart">Standart</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">4. G'isht soni:*</label>
+                                <input type="number" id="task_qty" class="form-control" required placeholder="Masalan: 3000">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">5. Qayerga (Manzil):*</label>
+                            <input type="text" id="task_dest" class="form-control" required placeholder="Masalan: Rishton markazi, Bog'dod">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold">6. Klent telefoni:*</label>
+                                <input type="tel" id="task_phone" class="form-control" required placeholder="+998901234567">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">7. Necha puldan (so'm):*</label>
+                                <input type="number" id="task_price" class="form-control" required placeholder="Masalan: 1200">
+                            </div>
+                        </div>
+                        <div class="mb-1">
+                            <label class="form-label fw-bold">8. Izoh:</label>
+                            <textarea id="task_note" class="form-control" rows="2" placeholder="Qo'shimcha ma'lumot (ixtiyoriy)"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                        <button type="submit" id="btnAddTask" class="btn btn-warning fw-bold px-4">Vazifani yuborish</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. METAN MODALI -->
+    <div class="modal fade" id="metanModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-gas-pump me-2"></i>Metan zapravka kiritish</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="metanForm">
+                    <div class="modal-body p-4">
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Qaysi mashina:*</label>
+                                <select id="m_car" class="form-select car-select" required></select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Qaysi haydovchi:*</label>
+                                <select id="m_driver" class="form-select driver-select" required></select>
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Necha so'm:*</label>
+                                <input type="number" id="m_amount" class="form-control" required placeholder="120000">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">To'lov turi:*</label>
+                                <select id="m_payment" class="form-select" required>
+                                    <option value="Naqd">Naqd</option>
+                                    <option value="Nasiya">Nasiya</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label fw-bold">Metan kalonkasi rasmi (hisoblagich):*</label>
+                            <input type="file" id="m_photo" class="form-control" accept="image/*" capture="environment" required>
+                            <small class="text-muted">Kolonkadagi summa aniq ko'ringan rasmni yuklang</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish</button>
+                        <button type="submit" id="btnSaveMetan" class="btn btn-primary fw-bold px-4">Saqlash</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. CHIQIM QO'SHISH MODALI -->
+    <div class="modal fade" id="expenseModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-screwdriver-wrench me-2"></i>Chiqim / Zapchast qo'shish</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="expenseForm">
+                    <div class="modal-body p-4">
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Qaysi haydovchi:*</label>
+                                <select id="e_driver" class="form-select driver-select" required></select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label fw-bold">Qaysi mashinaga:*</label>
+                                <select id="e_car" class="form-select car-select-extra" required></select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Qanday chiqim yoki zapchast:*</label>
+                            <input type="text" id="e_desc" class="form-control" required placeholder="Masalan: Moy almashtirish, ballon yamash">
+                        </div>
+                        <div class="mb-1">
+                            <label class="form-label fw-bold">Necha so'm sarflandi:*</label>
+                            <input type="number" id="e_amount" class="form-control" required placeholder="Masalan: 85000">
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish</button>
+                        <button type="submit" id="btnSaveExpense" class="btn btn-danger fw-bold px-4">Saqlash</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. AVANS QO'SHISH MODALI -->
+    <div class="modal fade" id="advanceModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-hand-holding-dollar me-2"></i>Avans qo'shish</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="advanceForm">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Qaysi haydovchiga:*</label>
+                            <select id="a_driver" class="form-select driver-select" required></select>
+                        </div>
+                        <div class="mb-1">
+                            <label class="form-label fw-bold">Necha so'm:*</label>
+                            <input type="number" id="a_amount" class="form-control form-control-lg" required placeholder="Masalan: 200000">
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish</button>
+                        <button type="submit" id="btnSaveAdvance" class="btn btn-success fw-bold px-4">Saqlash</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. TUPROQ REYSINI KIRITISH MODALI -->
+    <div class="modal fade" id="soilModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-mound me-2"></i>Tuproq reysini kiritish</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="soilForm">
+                    <div class="modal-body p-4">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Qaysi haydovchi:*</label>
+                            <select id="s_driver" class="form-select driver-select" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Qaysi mashina:*</label>
+                            <select id="s_car" class="form-select car-select" required></select>
+                        </div>
+                        <div class="mb-1">
+                            <label class="form-label fw-bold">Necha reys:*</label>
+                            <input type="number" id="s_trips" class="form-control form-control-lg" required min="1" placeholder="Masalan: 4">
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish</button>
+                        <button type="submit" id="btnSaveSoil" class="btn btn-warning fw-bold px-4">Saqlash</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. BAJARILDI / RAD ETILDI MODALLARI -->
+    <div class="modal fade" id="doneTaskModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-circle-check me-2"></i>Vazifa bajarildi</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="doneTaskForm">
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="done_id">
+                        <label class="form-label fw-bold">Klentdan qancha pul oldingiz (so'm)?*</label>
+                        <input type="number" id="done_amount" class="form-control form-control-lg" required min="0" placeholder="Masalan: 3600000">
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                        <button type="submit" id="btnConfirmDone" class="btn btn-success fw-bold px-4">Tasdiqlash</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="rejectTaskModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-circle-xmark me-2"></i>Vazifani rad etish</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="rejectTaskForm">
+                    <div class="modal-body p-4">
+                        <input type="hidden" id="reject_id">
+                        <label class="form-label fw-bold">Rad etish sababini yozing:*</label>
+                        <textarea id="reject_reason" class="form-control" rows="3" required placeholder="Masalan: Klent telefonini ko'tarmadi / Yo'l yopiq ekan"></textarea>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                        <button type="submit" id="btnConfirmReject" class="btn btn-danger fw-bold px-4">Rad etish</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. FOOTER -->
+    <footer id="contact" class="bg-dark text-white pt-5 pb-3 mt-auto">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h5 class="text-warning fw-bold mb-3">
+                        <img src="logo.png" alt="Uz Brend Logo" class="me-2" style="height: 45px; width: auto; object-fit: contain;">
+                        Uz Brend G'ishtlari
+                    </h5>
+                    <p>Sifat va ishonchlilik timsoli. Sanoat va qurilish sohasida sizning ishonchli hamkoringiz. Ushbu sohalarda gigant kompaniya bo'lib, o'z hamkorlari va xaridorlariga ega!</p>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="text-warning fw-bold mb-3">Aloqa</h5>
+                    <p><a href="https://maps.app.goo.gl/ezuzHSfYMjRPBncZ9" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-none"><i class="fa-solid fa-location-dot me-2 text-warning"></i> O'zbekiston, Farg'ona, Rishton</a></p>
+                    <p><a href="tel:+998990857383" class="text-white text-decoration-none"><i class="fa-solid fa-phone me-2 text-warning"></i> +998 (99) 085-73-83</a></p>
+                    <p><a href="tel:+998953961155" class="text-white text-decoration-none"><i class="fa-solid fa-phone me-2 text-warning" style="opacity: 0;"></i> +998 (95) 396-11-55</a></p>
+                    <p><a href="tel:+998993455122" class="text-white text-decoration-none"><i class="fa-solid fa-phone me-2 text-warning" style="opacity: 0;"></i> +998 (99) 345-51-22</a></p>
+                    <p><a href="tel:+998770009594" class="text-white text-decoration-none"><i class="fa-solid fa-phone me-2 text-warning" style="opacity: 0;"></i> +998 (77) 000-95-94</a></p>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="text-warning fw-bold mb-3">Bizni ijtimoiy tarmoqlarda kuzating:</h5>
+                    <div class="d-flex gap-3 fs-3">
+                        <a href="https://t.me/uzbrenduzbot" target="_blank" rel="noopener noreferrer" class="text-white" title="Rasmiy Bot"><i class="fa-brands fa-telegram text-info"></i></a>
+                        <a href="https://t.me/+998953961155" target="_blank" rel="noopener noreferrer" class="text-white" title="Telegram Menejer"><i class="fa-regular fa-paper-plane"></i></a>
+                        <a href="https://instagram.com/uz_brend_gishtlari" target="_blank" rel="noopener noreferrer" class="text-white" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="http://youtube.com/@OtabekAbduraxmonov-1997" target="_blank" rel="noopener noreferrer" class="text-white" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="mt-4">
+            <p class="text-center mb-0">&copy; 2026 Uz Brend G'ishtlari. Barcha huquqlar himoyalangan.</p>
+        </div>
+        <div style="position: fixed; bottom: 10px; left: 10px; z-index: 1000; background-color: rgba(0, 0, 0, 0.5); padding: 5px 10px; border-radius: 5px; font-size: 14px;">
+            by <a href="https://t.me/boburahmadqulov" target="_blank" rel="noopener noreferrer" class="author" style="color: rgb(175, 174, 174); text-decoration: none;">@Author</a>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwfqtlhqcFd7-BlFRDpRq66oZac3anJiKJv0omE_JPG_KcuUjSsjt0w4iwHV097Zl0/exec";
+
+        const DRIVERS = ["Shahboz aka", "Axrorbek", "Sanjarbek", "Muslim"];
+        const CARS = ["688", "488", "466", "078", "908", "915", "857", "023", "986"];
+
+        let finCache = { vazifalar: [], chiqimlar: [], metan: [], avanslar: [] };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populateSelects();
+            loadTasks();
+        });
+
+        function populateSelects() {
+            const driverOpts = DRIVERS.map(d => `<option value="${d}">${d}</option>`).join('');
+            const driverAllOpts = `<option value="Barchaga">Barchaga (Umumiy)</option>` + driverOpts;
+            const carOpts = CARS.map(c => `<option value="${c}">${c}</option>`).join('');
+            const carExtraOpts = carOpts + `<option value="Mashinaga emas">Mashinaga emas</option>`;
+
+            document.querySelectorAll('.driver-select').forEach(el => el.innerHTML = driverOpts);
+            document.querySelectorAll('.driver-select-all').forEach(el => el.innerHTML = driverAllOpts);
+            document.querySelectorAll('.car-select').forEach(el => el.innerHTML = carOpts);
+            document.querySelectorAll('.car-select-extra').forEach(el => el.innerHTML = carExtraOpts);
+        }
+
+        function formatDate(val) {
+            if (!val) return '-';
+            if (/^\d{2}\.\d{2}\.\d{4}/.test(String(val))) return val;
+            const d = new Date(val);
+            if (isNaN(d.getTime())) return val;
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        // Sana satridan "MM.YYYY" oy kalitini ajratib olish
+        function extractMonthKey(val) {
+            const formatted = formatDate(val);
+            const match = String(formatted).match(/^\d{2}\.(\d{2}\.\d{4})/);
+            return match ? match[1] : null;
+        }
+
+        function formatMonthName(mmYyyy) {
+            const months = {
+                "01": "Yanvar", "02": "Fevral", "03": "Mart", "04": "Aprel",
+                "05": "May", "06": "Iyun", "07": "Iyul", "08": "Avgust",
+                "09": "Sentabr", "10": "Oktabr", "11": "Noyabr", "12": "Dekabr"
+            };
+            const [m, y] = mmYyyy.split('.');
+            return `${months[m] || m} ${y}`;
+        }
+
+        async function postData(payload) {
+            const res = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        }
+
+        // ================= KIRIM-CHIQIM ADMIN HISOBOTI =================
+        function openFinanceReport() {
+            const savedPin = sessionStorage.getItem('shoxrux_pin');
+            if (savedPin) {
+                new bootstrap.Modal(document.getElementById('financeReportModal')).show();
+                calculateFinances();
+            } else {
+                document.getElementById('fin_pin_input').value = "";
+                new bootstrap.Modal(document.getElementById('financePinModal')).show();
+            }
+        }
+
+        document.getElementById('financePinForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnVerifyFinPin');
+            btn.disabled = true; btn.innerText = "Tekshirilmoqda...";
+            const pin = document.getElementById('fin_pin_input').value;
+
+            try {
+                const res = await postData({ action: 'auth', pin: pin });
+                if (res.ok) {
+                    sessionStorage.setItem('shoxrux_pin', pin);
+                    bootstrap.Modal.getInstance(document.getElementById('financePinModal')).hide();
+                    new bootstrap.Modal(document.getElementById('financeReportModal')).show();
+                    calculateFinances();
+                } else {
+                    alert("PIN-kod noto'g'ri!");
+                }
+            } finally {
+                btn.disabled = false; btn.innerText = "Kirish";
+            }
+        });
+
+        async function calculateFinances() {
+            document.getElementById('finLoader').style.display = 'block';
+            document.getElementById('finContent').style.display = 'none';
+
+            try {
+                const [rVaz, rChiq, rMet, rAv] = await Promise.all([
+                    fetch(`${SCRIPT_URL}?type=Vazifalar`).then(r => r.json()),
+                    fetch(`${SCRIPT_URL}?type=Chiqimlar`).then(r => r.json()),
+                    fetch(`${SCRIPT_URL}?type=Metan`).then(r => r.json()),
+                    fetch(`${SCRIPT_URL}?type=Avanslar`).then(r => r.json())
+                ]);
+
+                finCache.vazifalar = (rVaz.data || []).filter(i => i.status === 'done');
+                finCache.chiqimlar = rChiq.data || [];
+                finCache.metan = rMet.data || [];
+                finCache.avanslar = rAv.data || [];
+
+                // Umumiy hisob
+                const totalIn = finCache.vazifalar.reduce((s, i) => s + Number(i.received_amount || 0), 0);
+                const expRepair = finCache.chiqimlar.reduce((s, i) => s + Number(i.amount || 0), 0);
+                const expMetan = finCache.metan.reduce((s, i) => s + Number(i.amount || 0), 0);
+                const expAvans = finCache.avanslar.reduce((s, i) => s + Number(i.amount || 0), 0);
+                const totalOut = expRepair + expMetan + expAvans;
+                const totalProfit = totalIn - totalOut;
+
+                document.getElementById('allTimeIncome').innerText = totalIn.toLocaleString('uz-UZ') + " so'm";
+                document.getElementById('allTimeExpense').innerText = totalOut.toLocaleString('uz-UZ') + " so'm";
+                document.getElementById('allTimeExpDetail').innerText = `Zapchast: ${expRepair.toLocaleString()} | Metan: ${expMetan.toLocaleString()} | Avans: ${expAvans.toLocaleString()}`;
+                document.getElementById('allTimeProfit').innerText = totalProfit.toLocaleString('uz-UZ') + " so'm";
+
+                // Mavjud oylarni yig'ish
+                const monthSet = new Set();
+                const now = new Date();
+                const currentKey = `${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
+                monthSet.add(currentKey);
+
+                finCache.vazifalar.forEach(i => { const k = extractMonthKey(i.closed_at || i.date); if (k) monthSet.add(k); });
+                finCache.chiqimlar.forEach(i => { const k = extractMonthKey(i.date); if (k) monthSet.add(k); });
+                finCache.metan.forEach(i => { const k = extractMonthKey(i.date); if (k) monthSet.add(k); });
+                finCache.avanslar.forEach(i => { const k = extractMonthKey(i.date); if (k) monthSet.add(k); });
+
+                const sortedMonths = Array.from(monthSet).sort((a, b) => {
+                    const [ma, ya] = a.split('.');
+                    const [mb, yb] = b.split('.');
+                    return (yb + mb).localeCompare(ya + ma);
+                });
+
+                const selector = document.getElementById('monthSelector');
+                selector.innerHTML = sortedMonths.map(m => `<option value="${m}">${formatMonthName(m)}</option>`).join('');
+                selector.value = currentKey;
+
+                renderMonthlyStats();
+
+                document.getElementById('finLoader').style.display = 'none';
+                document.getElementById('finContent').style.display = 'block';
+            } catch (err) {
+                document.getElementById('finLoader').innerHTML = `<span class="text-danger">Hisoblashda xatolik yuz berdi.</span>`;
+            }
+        }
+
+        function renderMonthlyStats() {
+            const selectedMonth = document.getElementById('monthSelector').value;
+
+            const mIn = finCache.vazifalar
+                .filter(i => extractMonthKey(i.closed_at || i.date) === selectedMonth)
+                .reduce((s, i) => s + Number(i.received_amount || 0), 0);
+
+            const mRepair = finCache.chiqimlar
+                .filter(i => extractMonthKey(i.date) === selectedMonth)
+                .reduce((s, i) => s + Number(i.amount || 0), 0);
+
+            const mMetan = finCache.metan
+                .filter(i => extractMonthKey(i.date) === selectedMonth)
+                .reduce((s, i) => s + Number(i.amount || 0), 0);
+
+            const mAvans = finCache.avanslar
+                .filter(i => extractMonthKey(i.date) === selectedMonth)
+                .reduce((s, i) => s + Number(i.amount || 0), 0);
+
+            const mOut = mRepair + mMetan + mAvans;
+            const mProfit = mIn - mOut;
+
+            document.getElementById('monthIncome').innerText = mIn.toLocaleString('uz-UZ') + " so'm";
+            document.getElementById('monthExpense').innerText = mOut.toLocaleString('uz-UZ') + " so'm";
+            document.getElementById('monthExpDetail').innerText = `Zapchast: ${mRepair.toLocaleString()} | Metan: ${mMetan.toLocaleString()} | Avans: ${mAvans.toLocaleString()}`;
+            document.getElementById('monthProfit').innerText = mProfit.toLocaleString('uz-UZ') + " so'm";
+        }
+
+        // ================= VAZIFALARNI YUKLASH =================
+        async function loadTasks() {
+            const container = document.getElementById('tasksContainer');
+            try {
+                const res = await fetch(`${SCRIPT_URL}?type=Vazifalar`);
+                const json = await res.json();
+                const active = (json.data || []).filter(item => item.status === 'active').reverse();
+
+                if (active.length === 0) {
+                    container.innerHTML = `<div class="col-12 text-center py-5 text-muted bg-white rounded-4 shadow-sm">Hozircha aktual vazifalar yo'q.</div>`;
+                    return;
+                }
+
+                container.innerHTML = active.map(item => `
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card task-card p-3 h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="driver-badge"><i class="fa-solid fa-user me-1"></i> ${item.driver}</span>
+                                    <span class="car-badge"><i class="fa-solid fa-truck me-1"></i> ${item.car}</span>
+                                </div>
+                                <div class="text-muted small mb-2"><i class="fa-regular fa-clock me-1"></i> ${formatDate(item.date)}</div>
+                                
+                                <div class="info-row">
+                                    <span class="text-muted">G'isht:</span>
+                                    <strong class="text-dark">${item.brick_type} — ${Number(item.qty).toLocaleString('uz-UZ')} dona</strong>
+                                </div>
+                                <div class="info-row">
+                                    <span class="text-muted">Manzil:</span>
+                                    <strong class="text-primary text-end">${item.destination}</strong>
+                                </div>
+                                <div class="info-row">
+                                    <span class="text-muted">Klent tel:</span>
+                                    <a href="tel:${item.phone}" class="fw-bold text-success text-decoration-none"><i class="fa-solid fa-phone me-1"></i>${item.phone}</a>
+                                </div>
+                                <div class="info-row">
+                                    <span class="text-muted">Narxi:</span>
+                                    <strong class="text-dark">${Number(item.price).toLocaleString('uz-UZ')} so'm</strong>
+                                </div>
+                                ${item.note && item.note !== '-' ? `
+                                <div class="mt-2 p-2 bg-light rounded-3 small text-secondary">
+                                    <strong>Izoh:</strong> ${item.note}
+                                </div>` : ''}
+                            </div>
+
+                            <div class="d-flex gap-2 mt-3 pt-2 border-top">
+                                <button class="btn btn-success flex-fill fw-bold" onclick="openDoneModal('${item.id}')">
+                                    <i class="fa-solid fa-check me-1"></i> Bajarildi
+                                </button>
+                                <button class="btn btn-outline-danger flex-fill fw-bold" onclick="openRejectModal('${item.id}')">
+                                    <i class="fa-solid fa-xmark me-1"></i> Rad etildi
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = `<div class="col-12 text-center py-4 text-danger">Ma'lumotlarni yuklashda xatolik yuz berdi.</div>`;
+            }
+        }
+
+        function openNewTaskModal() {
+            const savedPin = sessionStorage.getItem('shoxrux_pin');
+            if (savedPin) document.getElementById('task_pin').value = savedPin;
+            new bootstrap.Modal(document.getElementById('addTaskModal')).show();
+        }
+
+        document.getElementById('addTaskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnAddTask');
+            btn.disabled = true; btn.innerText = "Yuborilmoqda...";
+
+            const pin = document.getElementById('task_pin').value;
+            const payload = {
+                action: 'add_task',
+                pin: pin,
+                driver: document.getElementById('task_driver').value,
+                car: document.getElementById('task_car').value,
+                brick_type: document.getElementById('task_brick').value,
+                qty: document.getElementById('task_qty').value,
+                destination: document.getElementById('task_dest').value,
+                phone: document.getElementById('task_phone').value,
+                price: document.getElementById('task_price').value,
+                note: document.getElementById('task_note').value
+            };
+
+            try {
+                const res = await postData(payload);
+                if (res.ok) {
+                    sessionStorage.setItem('shoxrux_pin', pin);
+                    document.getElementById('addTaskForm').reset();
+                    bootstrap.Modal.getInstance(document.getElementById('addTaskModal')).hide();
+                    loadTasks();
+                } else {
+                    alert(res.error || "PIN-kod noto'g'ri!");
+                }
+            } finally {
+                btn.disabled = false; btn.innerText = "Vazifani yuborish";
+            }
+        });
+
+        function compressImageToBase64(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxW = 900;
+                        const scale = Math.min(1, maxW / img.width);
+                        canvas.width = img.width * scale;
+                        canvas.height = img.height * scale;
+                        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.75));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        document.getElementById('metanForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSaveMetan');
+            btn.disabled = true; btn.innerText = "Rasm yuklanmoqda...";
+
+            const fileInput = document.getElementById('m_photo');
+            let base64Photo = "";
+            if (fileInput.files.length > 0) {
+                base64Photo = await compressImageToBase64(fileInput.files[0]);
+            }
+
+            try {
+                const res = await postData({
+                    action: 'add_metan',
+                    car: document.getElementById('m_car').value,
+                    driver: document.getElementById('m_driver').value,
+                    amount: document.getElementById('m_amount').value,
+                    payment_type: document.getElementById('m_payment').value,
+                    photo_base64: base64Photo
+                });
+                if (res.ok) {
+                    alert("Metan ma'lumoti saqlandi!");
+                    document.getElementById('metanForm').reset();
+                    bootstrap.Modal.getInstance(document.getElementById('metanModal')).hide();
+                }
+            } finally {
+                btn.disabled = false; btn.innerText = "Saqlash";
+            }
+        });
+
+        document.getElementById('expenseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSaveExpense');
+            btn.disabled = true; btn.innerText = "Saqlanmoqda...";
+            try {
+                const res = await postData({
+                    action: 'add_expense',
+                    driver: document.getElementById('e_driver').value,
+                    car: document.getElementById('e_car').value,
+                    description: document.getElementById('e_desc').value,
+                    amount: document.getElementById('e_amount').value
+                });
+                if (res.ok) {
+                    alert("Chiqim saqlandi!");
+                    document.getElementById('expenseForm').reset();
+                    bootstrap.Modal.getInstance(document.getElementById('expenseModal')).hide();
+                }
+            } finally {
+                btn.disabled = false; btn.innerText = "Saqlash";
+            }
+        });
+
+        document.getElementById('advanceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSaveAdvance');
+            btn.disabled = true; btn.innerText = "Saqlanmoqda...";
+            try {
+                const res = await postData({
+                    action: 'add_advance',
+                    driver: document.getElementById('a_driver').value,
+                    amount: document.getElementById('a_amount').value
+                });
+                if (res.ok) {
+                    alert("Avans saqlandi!");
+                    document.getElementById('advanceForm').reset();
+                    bootstrap.Modal.getInstance(document.getElementById('advanceModal')).hide();
+                }
+            } finally {
+                btn.disabled = false; btn.innerText = "Saqlash";
+            }
+        });
+
+        document.getElementById('soilForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSaveSoil');
+            btn.disabled = true; btn.innerText = "Saqlanmoqda...";
+            try {
+                const res = await postData({
+                    action: 'add_soil',
+                    driver: document.getElementById('s_driver').value,
+                    car: document.getElementById('s_car').value,
+                    trips: document.getElementById('s_trips').value
+                });
+                if (res.ok) {
+                    alert("Tuproq reysi saqlandi!");
+                    document.getElementById('soilForm').reset();
+                    bootstrap.Modal.getInstance(document.getElementById('soilModal')).hide();
+                }
+            } finally {
+                btn.disabled = false; btn.innerText = "Saqlash";
+            }
+        });
+
+        function openDoneModal(id) {
+            document.getElementById('done_id').value = id;
+            document.getElementById('done_amount').value = "";
+            new bootstrap.Modal(document.getElementById('doneTaskModal')).show();
+        }
+
+        document.getElementById('doneTaskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnConfirmDone');
+            btn.disabled = true; btn.innerText = "Saqlanmoqda...";
+            try {
+                const res = await postData({
+                    action: 'close_task',
+                    id: document.getElementById('done_id').value,
+                    status: 'done',
+                    received_amount: document.getElementById('done_amount').value
+                });
+                if (res.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('doneTaskModal')).hide();
+                    loadTasks();
+                }
+            } finally {
+                btn.disabled = false; btn.innerText = "Tasdiqlash";
+            }
+        });
+
+        function openRejectModal(id) {
+            document.getElementById('reject_id').value = id;
+            document.getElementById('reject_reason').value = "";
+            new bootstrap.Modal(document.getElementById('rejectTaskModal')).show();
+        }
+
+        document.getElementById('rejectTaskForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnConfirmReject');
+            btn.disabled = true; btn.innerText = "Saqlanmoqda...";
+            try {
+                const res = await postData({
+                    action: 'close_task',
+                    id: document.getElementById('reject_id').value,
+                    status: 'rejected',
+                    reason: document.getElementById('reject_reason').value
+                });
+                if (res.ok) {
+                    bootstrap.Modal.getInstance(document.getElementById('rejectTaskModal')).hide();
+                    loadTasks();
+                }
+            } finally {
+                btn.disabled = false; btn.innerText = "Rad etish";
+            }
+        });
+    </script>
+</body>
+</html>

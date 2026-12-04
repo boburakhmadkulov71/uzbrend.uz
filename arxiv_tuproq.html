@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tuproq Reyslari Arxivi — Uz Brend G'ishtlari</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚜</text></svg>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        main { flex: 1; }
+        .table-card {
+            border-radius: 14px;
+            border: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+        .table thead th {
+            background-color: #212529;
+            color: #ffc107;
+            font-weight: 600;
+            border: none;
+            padding: 14px 12px;
+            white-space: nowrap;
+        }
+        .table tbody td {
+            vertical-align: middle;
+            padding: 14px 12px;
+        }
+        .finance-box {
+            border-radius: 14px;
+            padding: 14px 16px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+        .author { text-decoration: none; color: #b6b4b4; transition: all 0.2s ease; }
+        .author:hover { color: #fff; }
+        footer a { transition: color 0.3s ease, transform 0.2s ease; display: inline-block; }
+        footer a:hover { color: #ffc107 !important; transform: translateX(3px); }
+    </style>
+</head>
+<body>
+
+    <!-- 1. NAVIGATION BAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center fw-bold text-warning fs-3" href="avtopark.html">
+                <img src="logo.png" alt="Uz Brend Logo" class="me-2" style="height: 45px; width: auto; object-fit: contain;">
+                <span style="color: #910e0d;">Uz Brend G'ishtlari</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    <li class="nav-item"><a class="nav-link" href="avtopark.html">Avtopark (Shoxrux)</a></li>
+                    <li class="nav-item">
+                        <button class="btn btn-outline-success btn-sm fw-bold px-3 text-white" onclick="openFinanceReport()">
+                            <i class="fa-solid fa-chart-pie me-1 text-warning"></i> Kirim-Chiqim
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="btn btn-warning btn-sm fw-bold px-3 text-dark" data-bs-toggle="modal" data-bs-target="#archiveMenuModal">
+                            <i class="fa-solid fa-box-archive me-1"></i> Arxiv
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4 mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+            <div>
+                <h2 class="fw-bold mb-1"><i class="fa-solid fa-mound text-warning me-2"></i>Tuproq Reyslari Arxivi</h2>
+                <p class="text-muted mb-0 small">Zavodga tashilgan barcha tuproq reyslari hisoboti</p>
+            </div>
+            <div class="bg-white px-4 py-2 rounded-4 shadow-sm border-start border-4 border-warning">
+                <small class="text-muted d-block">Jami tuproq reysi:</small>
+                <span class="fs-4 fw-bold text-dark" id="totalTrips">0 reys</span>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <select id="driverFilter" class="form-select form-select-sm shadow-sm" style="width: auto;" onchange="applyFilter()">
+                    <option value="all">Barcha haydovchilar</option>
+                    <option value="Shahboz aka">Shahboz aka</option>
+                    <option value="Axrorbek">Axrorbek</option>
+                    <option value="Sanjarbek">Sanjarbek</option>
+                    <option value="Muslim">Muslim</option>
+                </select>
+                <select id="carFilter" class="form-select form-select-sm shadow-sm" style="width: auto;" onchange="applyFilter()">
+                    <option value="all">Barcha mashinalar</option>
+                    <option value="688">688</option>
+                    <option value="488">488</option>
+                    <option value="466">466</option>
+                    <option value="078">078</option>
+                    <option value="908">908</option>
+                    <option value="915">915</option>
+                    <option value="857">857</option>
+                    <option value="023">023</option>
+                    <option value="986">986</option>
+                </select>
+            </div>
+            <button class="btn btn-sm btn-outline-dark" onclick="loadData()">
+                <i class="fa-solid fa-rotate-right me-1"></i> Yangilash
+            </button>
+        </div>
+
+        <div class="card table-card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Sana va vaqt</th>
+                            <th>Haydovchi</th>
+                            <th>Mashina raqami</th>
+                            <th>Reys soni</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-muted">
+                                <div class="spinner-border text-warning spinner-border-sm me-2"></div> Ma'lumotlar yuklanmoqda...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- ADMIN PIN TEKSHIRISH MODALI (Kirim-Chiqim uchun) -->
+    <div class="modal fade" id="financePinModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-dark text-warning">
+                    <h6 class="modal-title fw-bold"><i class="fa-solid fa-lock me-2"></i>Faqat Admin (Shoxrux)</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="financePinForm">
+                    <div class="modal-body p-4">
+                        <label class="form-label small fw-bold">Kirim-Chiqim hisobotini ochish uchun PIN-kodni kiriting:</label>
+                        <input type="password" id="fin_pin_input" class="form-control text-center fs-5" required placeholder="****">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" id="btnVerifyFinPin" class="btn btn-warning w-100 fw-bold">Kirish</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- KIRIM-CHIQIM VA SOF FOYDA HISOBOTI MODALI -->
+    <div class="modal fade" id="financeReportModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-dark text-warning">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-chart-line me-2"></i>Kirim-Chiqim va Sof Foyda Hisoboti</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="finLoader" class="text-center py-5">
+                        <div class="spinner-border text-warning me-2"></div> Barcha jadvallar hisoblanmoqda...
+                    </div>
+
+                    <div id="finContent" style="display: none;">
+                        <h6 class="fw-bold text-uppercase text-muted mb-3"><i class="fa-solid fa-globe me-1"></i> Umumiy (Barcha vaqt uchun)</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="finance-box border-start border-4 border-success">
+                                    <small class="text-muted d-block">Umumiy Kirim (G'isht):</small>
+                                    <span class="fs-5 fw-bold text-success" id="allTimeIncome">0 so'm</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="finance-box border-start border-4 border-danger">
+                                    <small class="text-muted d-block">Umumiy Chiqim:</small>
+                                    <span class="fs-5 fw-bold text-danger" id="allTimeExpense">0 so'm</span>
+                                    <div class="small text-muted mt-1" id="allTimeExpDetail" style="font-size: 0.78rem;"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="finance-box bg-dark text-white border-start border-4 border-warning">
+                                    <small class="text-warning d-block">Umumiy Sof Foyda:</small>
+                                    <span class="fs-5 fw-bold" id="allTimeProfit">0 so'm</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                            <h6 class="fw-bold text-uppercase text-muted mb-0"><i class="fa-solid fa-calendar-days me-1"></i> Oylik hisobot</h6>
+                            <select id="monthSelector" class="form-select form-select-sm fw-bold border-dark" style="width: auto;" onchange="renderMonthlyStats()"></select>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="finance-box border-start border-4 border-success">
+                                    <small class="text-muted d-block">Oylik Kirim:</small>
+                                    <span class="fs-5 fw-bold text-success" id="monthIncome">0 so'm</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="finance-box border-start border-4 border-danger">
+                                    <small class="text-muted d-block">Oylik Chiqim:</small>
+                                    <span class="fs-5 fw-bold text-danger" id="monthExpense">0 so'm</span>
+                                    <div class="small text-muted mt-1" id="monthExpDetail" style="font-size: 0.78rem;"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="finance-box bg-warning bg-opacity-25 border-start border-4 border-warning">
+                                    <small class="text-dark fw-bold d-block">Oylik Sof Foyda:</small>
+                                    <span class="fs-5 fw-bold text-dark" id="monthProfit">0 so'm</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light justify-content-between">
+                    <button type="button" class="btn btn-sm btn-outline-dark" onclick="calculateFinances()">
+                        <i class="fa-solid fa-rotate-right me-1"></i> Qayta hisoblash
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ARXIV MENYU MODALI -->
+    <div class="modal fade" id="archiveMenuModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-dark text-warning">
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-folder-open me-2"></i>Arxiv bo'limini tanlang</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 d-grid gap-3">
+                    <a href="arxiv_kirimlar.html" class="btn btn-outline-success btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
+                        <span><i class="fa-solid fa-bricks me-2"></i> Kirimlar (G'isht reyslari)</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                    <a href="arxiv_chiqimlar.html" class="btn btn-outline-danger btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
+                        <span><i class="fa-solid fa-wrench me-2"></i> Chiqimlar (Zapchast/Xarajat)</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                    <a href="arxiv_tuproq.html" class="btn btn-warning text-dark btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
+                        <span><i class="fa-solid fa-truck-ramp-box me-2"></i> Tuproqlar reysi</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                    <a href="arxiv_metan.html" class="btn btn-outline-primary btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
+                        <span><i class="fa-solid fa-gas-pump me-2"></i> Metan chiqimlari</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                    <a href="arxiv_avanslar.html" class="btn btn-outline-dark btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
+                        <span><i class="fa-solid fa-money-bill-wave me-2"></i> Avanslar</span>
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. FOOTER -->
+    <footer id="contact" class="bg-dark text-white pt-5 pb-3 mt-auto">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h5 class="text-warning fw-bold mb-3">
+                        <img src="logo.png" alt="Uz Brend Logo" class="me-2" style="height: 45px; width: auto; object-fit: contain;">
+                        Uz Brend G'ishtlari
+                    </h5>
+                    <p>Sifat va ishonchlilik timsoli. Sanoat va qurilish sohasida sizning ishonchli hamkoringiz. Ushbu sohalarda gigant kompaniya bo'lib, o'z hamkorlari va xaridorlariga ega!</p>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="text-warning fw-bold mb-3">Aloqa</h5>
+                    <p><a href="https://maps.app.goo.gl/ezuzHSfYMjRPBncZ9" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-none"><i class="fa-solid fa-location-dot me-2 text-warning"></i> O'zbekiston, Farg'ona, Rishton</a></p>
+                    <p><a href="tel:+998990857383" class="text-white text-decoration-none"><i class="fa-solid fa-phone me-2 text-warning"></i> +998 (99) 085-73-83</a></p>
+                    <p><a href="tel:+998953961155" class="text-white text-decoration-none"><i class="fa-solid fa-phone me-2 text-warning" style="opacity: 0;"></i> +998 (95) 396-11-55</a></p>
+                    <p><a href="tel:+998993455122" class="text-white text-decoration-none"><i class="fa-solid fa-phone me-2 text-warning" style="opacity: 0;"></i> +998 (99) 345-51-22</a></p>
+                    <p><a href="tel:+998770009594" class="text-white text-decoration-none"><i class="fa-solid fa-phone me-2 text-warning" style="opacity: 0;"></i> +998 (77) 000-95-94</a></p>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="text-warning fw-bold mb-3">Bizni ijtimoiy tarmoqlarda kuzating:</h5>
+                    <div class="d-flex gap-3 fs-3">
+                        <a href="https://t.me/uzbrenduzbot" target="_blank" rel="noopener noreferrer" class="text-white" title="Rasmiy Bot"><i class="fa-brands fa-telegram text-info"></i></a>
+                        <a href="https://t.me/+998953961155" target="_blank" rel="noopener noreferrer" class="text-white" title="Telegram Menejer"><i class="fa-regular fa-paper-plane"></i></a>
+                        <a href="https://instagram.com/uz_brend_gishtlari" target="_blank" rel="noopener noreferrer" class="text-white" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="http://youtube.com/@OtabekAbduraxmonov-1997" target="_blank" rel="noopener noreferrer" class="text-white" title="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="mt-4">
+            <p class="text-center mb-0">&copy; 2026 Uz Brend G'ishtlari. Barcha huquqlar himoyalangan.</p>
+        </div>
+        <div style="position: fixed; bottom: 10px; left: 10px; z-index: 1000; background-color: rgba(0, 0, 0, 0.5); padding: 5px 10px; border-radius: 5px; font-size: 14px;">
+            by <a href="https://t.me/boburahmadqulov" target="_blank" rel="noopener noreferrer" class="author" style="color: rgb(175, 174, 174); text-decoration: none;">@Author</a>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwfqtlhqcFd7-BlFRDpRq66oZac3anJiKJv0omE_JPG_KcuUjSsjt0w4iwHV097Zl0/exec";
+        let allItems = [];
+        let finCache = { vazifalar: [], chiqimlar: [], metan: [], avanslar: [] };
+
+        document.addEventListener('DOMContentLoaded', loadData);
+
+        function formatDate(val) {
+            if (!val) return '-';
+            if (/^\d{2}\.\d{2}\.\d{4}/.test(String(val))) return val;
+            const d = new Date(val);
+            if (isNaN(d.getTime())) return val;
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function extractMonthKey(val) {
+            const formatted = formatDate(val);
+            const match = String(formatted).match(/^\d{2}\.(\d{2}\.\d{4})/);
+            return match ? match[1] : null;
+        }
+
+        function formatMonthName(mmYyyy) {
+            const months = {
+                "01": "Yanvar", "02": "Fevral", "03": "Mart", "04": "Aprel",
+                "05": "May", "06": "Iyun", "07": "Iyul", "08": "Avgust",
+                "09": "Sentabr", "10": "Oktabr", "11": "Noyabr", "12": "Dekabr"
+            };
+            const [m, y] = mmYyyy.split('.');
+            return `${months[m] || m} ${y}`;
+        }
+
+        async function postData(payload) {
+            const res = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        }
+
+        // ================= KIRIM-CHIQIM ADMIN HISOBOTI =================
+        function openFinanceReport() {
+            const savedPin = sessionStorage.getItem('shoxrux_pin');
+            if (savedPin) {
+                new bootstrap.Modal(document.getElementById('financeReportModal')).show();
+                calculateFinances();
+            } else {
+                document.getElementById('fin_pin_input').value = "";
+                new bootstrap.Modal(document.getElementById('financePinModal')).show();
+            }
+        }
+
+        document.getElementById('financePinForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnVerifyFinPin');
+            btn.disabled = true; btn.innerText = "Tekshirilmoqda...";
+            const pin = document.getElementById('fin_pin_input').value;
+
+            try {
+                const res = await postData({ action: 'auth', pin: pin });
+                if (res.ok) {
+                    sessionStorage.setItem('shoxrux_pin', pin);
+                    bootstrap.Modal.getInstance(document.getElementById('financePinModal')).hide();
+                    new bootstrap.Modal(document.getElementById('financeReportModal')).show();
+                    calculateFinances();
+                } else {
+                    alert("PIN-kod noto'g'ri!");
+                }
+            } finally {
+                btn.disabled = false; btn.innerText = "Kirish";
+            }
+        });
+
+        async function calculateFinances() {
+            document.getElementById('finLoader').style.display = 'block';
+            document.getElementById('finContent').style.display = 'none';
+
+            try {
+                const [rVaz, rChiq, rMet, rAv] = await Promise.all([
+                    fetch(`${SCRIPT_URL}?type=Vazifalar`).then(r => r.json()),
+                    fetch(`${SCRIPT_URL}?type=Chiqimlar`).then(r => r.json()),
+                    fetch(`${SCRIPT_URL}?type=Metan`).then(r => r.json()),
+                    fetch(`${SCRIPT_URL}?type=Avanslar`).then(r => r.json())
+                ]);
+
+                finCache.vazifalar = (rVaz.data || []).filter(i => i.status === 'done');
+                finCache.chiqimlar = rChiq.data || [];
+                finCache.metan = rMet.data || [];
+                finCache.avanslar = rAv.data || [];
+
+                const totalIn = finCache.vazifalar.reduce((s, i) => s + Number(i.received_amount || 0), 0);
+                const expRepair = finCache.chiqimlar.reduce((s, i) => s + Number(i.amount || 0), 0);
+                const expMetan = finCache.metan.reduce((s, i) => s + Number(i.amount || 0), 0);
+                const expAvans = finCache.avanslar.reduce((s, i) => s + Number(i.amount || 0), 0);
+                const totalOut = expRepair + expMetan + expAvans;
+                const totalProfit = totalIn - totalOut;
+
+                document.getElementById('allTimeIncome').innerText = totalIn.toLocaleString('uz-UZ') + " so'm";
+                document.getElementById('allTimeExpense').innerText = totalOut.toLocaleString('uz-UZ') + " so'm";
+                document.getElementById('allTimeExpDetail').innerText = `Zapchast: ${expRepair.toLocaleString()} | Metan: ${expMetan.toLocaleString()} | Avans: ${expAvans.toLocaleString()}`;
+                document.getElementById('allTimeProfit').innerText = totalProfit.toLocaleString('uz-UZ') + " so'm";
+
+                const monthSet = new Set();
+                const now = new Date();
+                const currentKey = `${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
+                monthSet.add(currentKey);
+
+                finCache.vazifalar.forEach(i => { const k = extractMonthKey(i.closed_at || i.date); if (k) monthSet.add(k); });
+                finCache.chiqimlar.forEach(i => { const k = extractMonthKey(i.date); if (k) monthSet.add(k); });
+                finCache.metan.forEach(i => { const k = extractMonthKey(i.date); if (k) monthSet.add(k); });
+                finCache.avanslar.forEach(i => { const k = extractMonthKey(i.date); if (k) monthSet.add(k); });
+
+                const sortedMonths = Array.from(monthSet).sort((a, b) => {
+                    const [ma, ya] = a.split('.');
+                    const [mb, yb] = b.split('.');
+                    return (yb + mb).localeCompare(ya + ma);
+                });
+
+                const selector = document.getElementById('monthSelector');
+                selector.innerHTML = sortedMonths.map(m => `<option value="${m}">${formatMonthName(m)}</option>`).join('');
+                selector.value = currentKey;
+
+                renderMonthlyStats();
+
+                document.getElementById('finLoader').style.display = 'none';
+                document.getElementById('finContent').style.display = 'block';
+            } catch (err) {
+                document.getElementById('finLoader').innerHTML = `<span class="text-danger">Hisoblashda xatolik yuz berdi.</span>`;
+            }
+        }
+
+        function renderMonthlyStats() {
+            const selectedMonth = document.getElementById('monthSelector').value;
+
+            const mIn = finCache.vazifalar
+                .filter(i => extractMonthKey(i.closed_at || i.date) === selectedMonth)
+                .reduce((s, i) => s + Number(i.received_amount || 0), 0);
+
+            const mRepair = finCache.chiqimlar
+                .filter(i => extractMonthKey(i.date) === selectedMonth)
+                .reduce((s, i) => s + Number(i.amount || 0), 0);
+
+            const mMetan = finCache.metan
+                .filter(i => extractMonthKey(i.date) === selectedMonth)
+                .reduce((s, i) => s + Number(i.amount || 0), 0);
+
+            const mAvans = finCache.avanslar
+                .filter(i => extractMonthKey(i.date) === selectedMonth)
+                .reduce((s, i) => s + Number(i.amount || 0), 0);
+
+            const mOut = mRepair + mMetan + mAvans;
+            const mProfit = mIn - mOut;
+
+            document.getElementById('monthIncome').innerText = mIn.toLocaleString('uz-UZ') + " so'm";
+            document.getElementById('monthExpense').innerText = mOut.toLocaleString('uz-UZ') + " so'm";
+            document.getElementById('monthExpDetail').innerText = `Zapchast: ${mRepair.toLocaleString()} | Metan: ${mMetan.toLocaleString()} | Avans: ${mAvans.toLocaleString()}`;
+            document.getElementById('monthProfit').innerText = mProfit.toLocaleString('uz-UZ') + " so'm";
+        }
+
+        // ================= TUPROQ REYSLARI JADVALINI YUKLASH =================
+        async function loadData() {
+            const tbody = document.getElementById('tableBody');
+            try {
+                const res = await fetch(`${SCRIPT_URL}?type=Tuproq`);
+                const json = await res.json();
+                allItems = (json.data || []).reverse();
+                applyFilter();
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-danger">Ma'lumotlarni yuklashda xatolik yuz berdi.</td></tr>`;
+            }
+        }
+
+        function applyFilter() {
+            const drv = document.getElementById('driverFilter').value;
+            const car = document.getElementById('carFilter').value;
+            const filtered = allItems.filter(i => 
+                (drv === 'all' || i.driver === drv) && 
+                (car === 'all' || String(i.car) === String(car))
+            );
+            const total = filtered.reduce((sum, i) => sum + Number(i.trips || 0), 0);
+            document.getElementById('totalTrips').innerText = total.toLocaleString('uz-UZ') + " reys";
+            renderTable(filtered);
+        }
+
+        function renderTable(list) {
+            const tbody = document.getElementById('tableBody');
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-5 text-muted">Tuproq reyslari topilmadi.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map((item, idx) => `
+                <tr>
+                    <td class="fw-bold">${idx + 1}</td>
+                    <td class="text-muted small text-nowrap">${formatDate(item.date)}</td>
+                    <td class="fw-semibold">${item.driver}</td>
+                    <td><span class="badge bg-dark text-warning fs-6">${item.car}</span></td>
+                    <td><span class="badge bg-warning text-dark fs-6 px-3">${item.trips} reys</span></td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
