@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kirimlar Arxivi — Uz Brend G'ishtlari</title>
+    <title>Reyslar Arxivi — Uz Brend G'ishtlari</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧱</text></svg>">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -78,12 +78,13 @@
     <main class="container py-4 mb-5">
         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
             <div>
-                <h2 class="fw-bold mb-1"><i class="fa-solid fa-circle-dollar-to-slot text-success me-2"></i>Kirimlar Arxivi (G'isht reyslari)</h2>
+                <h2 class="fw-bold mb-1"><i class="fa-solid fa-truck-fast text-success me-2"></i>Reyslar Arxivi</h2>
                 <p class="text-muted mb-0 small">Bajarilgan va rad etilgan barcha g'isht tashish reyslari tarixi</p>
             </div>
-            <div class="bg-white px-4 py-2 rounded-4 shadow-sm border-start border-4 border-success">
-                <small class="text-muted d-block">Jami olingan pul (Kirim):</small>
-                <span class="fs-4 fw-bold text-success" id="totalIncome">0 so'm</span>
+            <div id="moneyUnlockArea">
+                <button class="btn btn-dark fw-bold px-4 py-2 rounded-4 shadow-sm border border-warning" onclick="openTableMoneyPin()">
+                    <i class="fa-solid fa-lock text-warning me-2"></i> Olingan pullarni ko'rish
+                </button>
             </div>
         </div>
 
@@ -111,13 +112,14 @@
                             <th>Manzil</th>
                             <th>Klent tel</th>
                             <th>Belgilangan narx</th>
-                            <th>Holati / Olingan summa</th>
+                            <th>Holati</th>
+                            <th class="money-col d-none">Olingan summa</th>
                             <th>Yopilgan vaqt</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody">
                         <tr>
-                            <td colspan="10" class="text-center py-5 text-muted">
+                            <td colspan="11" class="text-center py-5 text-muted">
                                 <div class="spinner-border text-warning spinner-border-sm me-2"></div> Ma'lumotlar yuklanmoqda...
                             </td>
                         </tr>
@@ -126,6 +128,27 @@
             </div>
         </div>
     </main>
+
+    <!-- JADVALDAGI OLINGAN PULLARNI OCHISH UCHUN PIN MODAL -->
+    <div class="modal fade" id="tableMoneyPinModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header bg-dark text-warning">
+                    <h6 class="modal-title fw-bold"><i class="fa-solid fa-key me-2"></i>Admin PIN-kod</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="tableMoneyPinForm">
+                    <div class="modal-body p-4">
+                        <label class="form-label small fw-bold">Olingan pullar ustunini ko'rish uchun PIN-kodni kiriting:</label>
+                        <input type="password" id="table_pin_input" class="form-control text-center fs-5" required placeholder="****">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" id="btnVerifyTablePin" class="btn btn-warning w-100 fw-bold">Ochish</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <!-- ADMIN PIN TEKSHIRISH MODALI (Kirim-Chiqim uchun) -->
     <div class="modal fade" id="financePinModal" tabindex="-1" aria-hidden="true">
@@ -235,7 +258,7 @@
                 </div>
                 <div class="modal-body p-4 d-grid gap-3">
                     <a href="arxiv_kirimlar.html" class="btn btn-success btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
-                        <span><i class="fa-solid fa-bricks me-2"></i> Kirimlar (G'isht reyslari)</span>
+                        <span><i class="fa-solid fa-truck-fast me-2"></i> Reyslar arxivi</span>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
                     <a href="arxiv_chiqimlar.html" class="btn btn-outline-danger btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
@@ -300,6 +323,8 @@
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwfqtlhqcFd7-BlFRDpRq66oZac3anJiKJv0omE_JPG_KcuUjSsjt0w4iwHV097Zl0/exec";
         let allItems = [];
+        let currentFilter = 'all';
+        let isMoneyUnlocked = false;
         let finCache = { vazifalar: [], chiqimlar: [], metan: [], avanslar: [] };
 
         document.addEventListener('DOMContentLoaded', loadData);
@@ -311,6 +336,11 @@
             if (isNaN(d.getTime())) return val;
             const pad = (n) => String(n).padStart(2, '0');
             return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        function formatCar(c) {
+            if (!c || c === 'Mashinaga emas') return c || '-';
+            return String(c).trim().padStart(3, '0');
         }
 
         function extractMonthKey(val) {
@@ -336,6 +366,38 @@
                 body: JSON.stringify(payload)
             });
             return await res.json();
+        }
+
+        // ================= JADVALDAGI OLINGAN PULLARNI PIN BILAN OCHISH =================
+        function openTableMoneyPin() {
+            document.getElementById('table_pin_input').value = "";
+            new bootstrap.Modal(document.getElementById('tableMoneyPinModal')).show();
+        }
+
+        document.getElementById('tableMoneyPinForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnVerifyTablePin');
+            btn.disabled = true; btn.innerText = "Tekshirilmoqda...";
+            const pin = document.getElementById('table_pin_input').value;
+
+            try {
+                const res = await postData({ action: 'auth', pin: pin });
+                if (res.ok) {
+                    isMoneyUnlocked = true;
+                    sessionStorage.setItem('shoxrux_pin', pin);
+                    bootstrap.Modal.getInstance(document.getElementById('tableMoneyPinModal')).hide();
+                    applyFilterAndRender();
+                } else {
+                    alert("PIN-kod noto'g'ri!");
+                }
+            } finally {
+                btn.disabled = false; btn.innerText = "Ochish";
+            }
+        });
+
+        function lockTableMoney() {
+            isMoneyUnlocked = false;
+            applyFilterAndRender();
         }
 
         // ================= KIRIM-CHIQIM ADMIN HISOBOTI =================
@@ -457,53 +519,91 @@
             document.getElementById('monthProfit').innerText = mProfit.toLocaleString('uz-UZ') + " so'm";
         }
 
-        // ================= KIRIMLAR JADVALINI YUKLASH =================
+        // ================= REYSLAR JADVALINI YUKLASH =================
         async function loadData() {
             const tbody = document.getElementById('tableBody');
             try {
                 const res = await fetch(`${SCRIPT_URL}?type=Vazifalar`);
                 const json = await res.json();
                 allItems = (json.data || []).filter(i => i.status === 'done' || i.status === 'rejected').reverse();
-
-                const total = allItems.reduce((sum, i) => sum + (i.status === 'done' ? Number(i.received_amount || 0) : 0), 0);
-                document.getElementById('totalIncome').innerText = total.toLocaleString('uz-UZ') + " so'm";
-
-                renderTable(allItems);
+                applyFilterAndRender();
             } catch (err) {
-                tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-danger">Ma'lumotlarni yuklashda xatolik yuz berdi.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="11" class="text-center py-4 text-danger">Ma'lumotlarni yuklashda xatolik yuz berdi.</td></tr>`;
             }
         }
 
         function filterData(type, btn) {
+            currentFilter = type;
             document.querySelectorAll('.btn-group .btn').forEach(b => b.classList.remove('active', 'btn-dark'));
             btn.classList.add('active');
             if (type === 'all') btn.classList.add('btn-dark');
-            renderTable(type === 'all' ? allItems : allItems.filter(i => i.status === type));
+            applyFilterAndRender();
+        }
+
+        function applyFilterAndRender() {
+            const filtered = currentFilter === 'all' ? allItems : allItems.filter(i => i.status === currentFilter);
+
+            document.querySelectorAll('th.money-col').forEach(th => {
+                th.classList.toggle('d-none', !isMoneyUnlocked);
+            });
+
+            const unlockArea = document.getElementById('moneyUnlockArea');
+            if (isMoneyUnlocked) {
+                const total = filtered
+                    .filter(i => i.status === 'done')
+                    .reduce((sum, i) => sum + Number(i.received_amount || 0), 0);
+
+                unlockArea.innerHTML = `
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="bg-white px-4 py-2 rounded-4 shadow-sm border-start border-4 border-success">
+                            <small class="text-muted d-block">Jami olingan pul (Kirim):</small>
+                            <span class="fs-4 fw-bold text-success">${total.toLocaleString('uz-UZ')} so'm</span>
+                        </div>
+                        <button class="btn btn-sm btn-outline-secondary rounded-3" onclick="lockTableMoney()" title="Pullarni yashirish">
+                            <i class="fa-solid fa-eye-slash"></i>
+                        </button>
+                    </div>
+                `;
+            } else {
+                unlockArea.innerHTML = `
+                    <button class="btn btn-dark fw-bold px-4 py-2 rounded-4 shadow-sm border border-warning" onclick="openTableMoneyPin()">
+                        <i class="fa-solid fa-lock text-warning me-2"></i> Olingan pullarni ko'rish
+                    </button>
+                `;
+            }
+
+            renderTable(filtered);
         }
 
         function renderTable(list) {
             const tbody = document.getElementById('tableBody');
+            const colSpan = isMoneyUnlocked ? 11 : 10;
             if (list.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="10" class="text-center py-5 text-muted">Arxivda hozircha ma'lumot yo'q.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${colSpan}" class="text-center py-5 text-muted">Arxivda hozircha ma'lumot yo'q.</td></tr>`;
                 return;
             }
             tbody.innerHTML = list.map((item, idx) => {
                 const isDone = item.status === 'done';
                 const statusInfo = isDone
-                    ? `<span class="badge bg-success mb-1">✅ Bajarildi</span><br><strong class="text-success">${Number(item.received_amount).toLocaleString('uz-UZ')} so'm</strong>`
+                    ? `<span class="badge bg-success px-3 py-2">✅ Bajarildi</span>`
                     : `<span class="badge bg-danger mb-1">❌ Rad etildi</span><br><small class="text-danger fst-italic">${item.received_amount}</small>`;
+
+                const receivedCell = isDone
+                    ? `<strong class="text-success text-nowrap">${Number(item.received_amount || 0).toLocaleString('uz-UZ')} so'm</strong>`
+                    : `<span class="text-muted">—</span>`;
 
                 return `
                     <tr>
                         <td class="fw-bold">${idx + 1}</td>
                         <td class="text-muted small text-nowrap">${formatDate(item.date)}</td>
                         <td class="fw-semibold">${item.driver}</td>
-                        <td><span class="badge bg-dark text-warning">${item.car}</span></td>
+                        <td><span class="badge bg-dark text-warning">${formatCar(item.car)}</span></td>
                         <td>${item.brick_type} — <strong>${Number(item.qty).toLocaleString('uz-UZ')}</strong></td>
                         <td>${item.destination}</td>
                         <td class="text-nowrap">${item.phone}</td>
                         <td class="text-nowrap">${Number(item.price).toLocaleString('uz-UZ')} so'm</td>
                         <td>${statusInfo}</td>
+                        ${isMoneyUnlocked ? `<td>${receivedCell}</td>` : ''}
                         <td class="text-muted small text-nowrap">${formatDate(item.closed_at)}</td>
                     </tr>
                 `;
