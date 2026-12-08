@@ -440,6 +440,14 @@
             return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
         }
 
+        function closeNavbar() {
+            const navCollapse = document.getElementById('navbarNav');
+            if (navCollapse && navCollapse.classList.contains('show')) {
+                const bsCollapse = bootstrap.Collapse.getInstance(navCollapse) || new bootstrap.Collapse(navCollapse, { toggle: false });
+                bsCollapse.hide();
+            }
+        }
+
         function updateAdminUI() {
             const btn = document.getElementById('adminToggleBtn');
             if (adminPin) {
@@ -458,6 +466,7 @@
                     sessionStorage.removeItem('labo_admin_pin');
                     updateAdminUI();
                     loadTasks();
+                    closeNavbar();
                 }
             } else {
                 new bootstrap.Modal(document.getElementById('adminPinModal')).show();
@@ -489,6 +498,7 @@
                     document.getElementById('adminPinInput').value = "";
                     updateAdminUI();
                     loadTasks();
+                    closeNavbar();
                 } else {
                     alert("Parol noto'g'ri!");
                 }
