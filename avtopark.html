@@ -84,7 +84,7 @@
             border: 1px solid #e9ecef;
         }
 
-        /* Pastki o'ng burchakdagi Admin tugmasi */
+        /* Pastki o'ng burchakdagi tugma */
         .fab-add-btn {
             position: fixed;
             bottom: 25px;
@@ -199,7 +199,7 @@
 
     <!-- ================= MODALLAR ================= -->
 
-    <!-- ADMIN PIN TEKSHIRISH MODALI (Kirim-Chiqim uchun) -->
+    <!-- ADMIN PIN TEKSHIRISH MODALI (Faqat Kirim-Chiqim uchun) -->
     <div class="modal fade" id="financePinModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content border-0 shadow rounded-4">
@@ -309,7 +309,7 @@
                 </div>
                 <div class="modal-body p-4 d-grid gap-3">
                     <a href="arxiv_kirimlar.html" class="btn btn-outline-success btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
-                        <span><i class="fa-solid fa-bricks me-2"></i> Kirimlar (G'isht reyslari)</span>
+                        <span><i class="fa-solid fa-truck-fast me-2"></i> Reyslar arxivi</span>
                         <i class="fa-solid fa-chevron-right"></i>
                     </a>
                     <a href="arxiv_chiqimlar.html" class="btn btn-outline-danger btn-lg fw-bold text-start d-flex align-items-center justify-content-between">
@@ -333,7 +333,7 @@
         </div>
     </div>
 
-    <!-- 1. YANGI VAZIFA QO'SHISH MODALI (Shoxrux uchun) -->
+    <!-- 1. YANGI VAZIFA QO'SHISH MODALI (Barcha uchun ochiq) -->
     <div class="modal fade" id="addTaskModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow rounded-4">
@@ -343,10 +343,6 @@
                 </div>
                 <form id="addTaskForm">
                     <div class="modal-body p-4">
-                        <div class="mb-3">
-                            <label class="form-label fw-bold text-danger">Admin PIN-kod (Shoxrux):*</label>
-                            <input type="password" id="task_pin" class="form-control" required placeholder="Parolni kiriting">
-                        </div>
                         <div class="row g-2 mb-3">
                             <div class="col-6">
                                 <label class="form-label fw-bold">1. Haydovchi:*</label>
@@ -652,6 +648,11 @@
             document.querySelectorAll('.car-select-extra').forEach(el => el.innerHTML = carExtraOpts);
         }
 
+        function formatCar(c) {
+            if (!c || c === 'Mashinaga emas') return c || '-';
+            return String(c).trim().padStart(3, '0');
+        }
+
         function formatDate(val) {
             if (!val) return '-';
             if (/^\d{2}\.\d{2}\.\d{4}/.test(String(val))) return val;
@@ -827,7 +828,7 @@
                             <div>
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <span class="driver-badge"><i class="fa-solid fa-user me-1"></i> ${item.driver}</span>
-                                    <span class="car-badge"><i class="fa-solid fa-truck me-1"></i> ${item.car}</span>
+                                    <span class="car-badge"><i class="fa-solid fa-truck me-1"></i> ${formatCar(item.car)}</span>
                                 </div>
                                 <div class="text-muted small mb-2"><i class="fa-regular fa-clock me-1"></i> ${formatDate(item.date)}</div>
                                 
@@ -870,8 +871,6 @@
         }
 
         function openNewTaskModal() {
-            const savedPin = sessionStorage.getItem('shoxrux_pin');
-            if (savedPin) document.getElementById('task_pin').value = savedPin;
             new bootstrap.Modal(document.getElementById('addTaskModal')).show();
         }
 
@@ -880,10 +879,8 @@
             const btn = document.getElementById('btnAddTask');
             btn.disabled = true; btn.innerText = "Yuborilmoqda...";
 
-            const pin = document.getElementById('task_pin').value;
             const payload = {
                 action: 'add_task',
-                pin: pin,
                 driver: document.getElementById('task_driver').value,
                 car: document.getElementById('task_car').value,
                 brick_type: document.getElementById('task_brick').value,
@@ -897,12 +894,11 @@
             try {
                 const res = await postData(payload);
                 if (res.ok) {
-                    sessionStorage.setItem('shoxrux_pin', pin);
                     document.getElementById('addTaskForm').reset();
                     bootstrap.Modal.getInstance(document.getElementById('addTaskModal')).hide();
                     loadTasks();
                 } else {
-                    alert(res.error || "PIN-kod noto'g'ri!");
+                    alert(res.error || "Xatolik yuz berdi!");
                 }
             } finally {
                 btn.disabled = false; btn.innerText = "Vazifani yuborish";
