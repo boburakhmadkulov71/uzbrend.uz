@@ -9,32 +9,116 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body {
-            background-color: #f4f6f9;
+            background-color: #f0f2f5;
             display: flex;
             flex-direction: column;
             min-height: 100vh;
         }
-        main {
-            flex: 1;
+        main { flex: 1; }
+
+        /* O'zbekiston davlat raqami dizayni: 40 | Z 011 LB | UZ */
+        .uz-plate {
+            display: inline-flex;
+            align-items: center;
+            background: #ffffff;
+            border: 2px solid #111111;
+            border-radius: 6px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+            font-family: 'Arial Narrow', 'Roboto Condensed', Arial, sans-serif;
+            font-weight: 900;
+            color: #111111;
+            overflow: hidden;
+            user-select: none;
+            line-height: 1;
+            height: 36px;
         }
-        .table-card {
-            border-radius: 14px;
-            border: none;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        .uz-plate-region {
+            padding: 0 8px;
+            font-size: 1.15rem;
+            border-right: 2px solid #111111;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.5px;
+        }
+        .uz-plate-number {
+            padding: 0 10px;
+            font-size: 1.25rem;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .uz-plate-flag-box {
+            padding: 0 6px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+        .uz-flag-mini {
+            width: 18px;
+            height: 11px;
+            border: 0.5px solid #ccc;
+            display: flex;
+            flex-direction: column;
             overflow: hidden;
         }
-        .table thead th {
-            background-color: #212529;
-            color: #ffc107;
-            font-weight: 600;
+        .uz-flag-mini span:nth-child(1) { flex: 1; background: #0099b5; }
+        .uz-flag-mini span:nth-child(2) { height: 1px; background: #ce1126; }
+        .uz-flag-mini span:nth-child(3) { flex: 1; background: #ffffff; }
+        .uz-flag-mini span:nth-child(4) { height: 1px; background: #ce1126; }
+        .uz-flag-mini span:nth-child(5) { flex: 1; background: #1eb53a; }
+        .uz-plate-code {
+            font-size: 0.62rem;
+            font-weight: 800;
+            color: #0072ce;
+            letter-spacing: 0.5px;
+        }
+
+        /* Vazifa Card dizayni */
+        .task-card {
             border: none;
-            padding: 14px 12px;
-            white-space: nowrap;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            background: #fff;
+            border-top: 5px solid #ffc107;
         }
-        .table tbody td {
-            vertical-align: middle;
-            padding: 14px 12px;
+        .task-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
         }
+        .task-card.border-zaril { border-top-color: #dc3545; }
+        .task-card.border-kerak { border-top-color: #ffc107; }
+        .task-card.border-shukunlarda { border-top-color: #198754; }
+
+        .customer-badge {
+            background: #e9ecef;
+            color: #212529;
+            font-weight: 700;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px dashed #e9ecef;
+            font-size: 0.95rem;
+        }
+        .info-row:last-child { border-bottom: none; }
+
+        .badge-zaril { background-color: #dc3545; color: #fff; padding: 5px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; }
+        .badge-kerak { background-color: #ffc107; color: #000; padding: 5px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; }
+        .badge-shukunlarda { background-color: #198754; color: #fff; padding: 5px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; }
+
         /* Pastki o'ng burchakdagi suzuvchi tugma */
         .fab-add-btn {
             position: fixed;
@@ -59,9 +143,6 @@
             box-shadow: 0 12px 30px rgba(255, 193, 7, 0.6);
             color: #000;
         }
-        .badge-zaril { background-color: #dc3545; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; }
-        .badge-kerak { background-color: #ffc107; color: #000; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; }
-        .badge-shukunlarda { background-color: #198754; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; }
 
         /* Footer uslublari */
         .author {
@@ -84,7 +165,7 @@
 </head>
 <body>
 
-    <!-- 1. NAVIGATION BAR (Asl sayt headeri bilan bir xil) -->
+    <!-- 1. NAVIGATION BAR -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center fw-bold text-warning fs-3" href="index.html">
@@ -116,40 +197,39 @@
         </div>
     </nav>
 
-    <!-- ASOSIY JADVAL QISMI -->
+    <!-- ASOSIY KARTALAR (CARDS) QISMI -->
     <main class="container py-4 mb-5">
-        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
             <div>
-                <h2 class="fw-bold mb-1"><i class="fa-solid fa-truck-pickup text-warning me-2"></i>Labo uchun aktual buyurtmalar</h2>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <h2 class="fw-bold mb-0"><i class="fa-solid fa-truck-pickup text-warning me-2"></i>Labo 011 — Aktual buyurtmalar</h2>
+                    <!-- O'zbekiston Davlat Raqami Belgisi -->
+                    <div class="uz-plate" title="Davlat raqami: 40 Z 011 LB">
+                        <div class="uz-plate-region">40</div>
+                        <div class="uz-plate-number">
+                            <span>Z</span>
+                            <span>011</span>
+                            <span>LB</span>
+                        </div>
+                        <div class="uz-plate-flag-box">
+                            <div class="uz-flag-mini">
+                                <span></span><span></span><span></span><span></span><span></span>
+                            </div>
+                            <span class="uz-plate-code">UZ</span>
+                        </div>
+                    </div>
+                </div>
                 <p class="text-muted mb-0 small">Zavod ta'minoti uchun olib kelinishi kerak bo'lgan ehtiyot qismlar va mahsulotlar ro'yxati</p>
             </div>
-            <button class="btn btn-sm btn-outline-secondary" onclick="loadTasks()">
+            <button class="btn btn-sm btn-outline-dark" onclick="loadTasks()">
                 <i class="fa-solid fa-rotate-right me-1"></i> Yangilash
             </button>
         </div>
 
-        <div class="card table-card">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead>
-                        <tr>
-                            <th>№</th>
-                            <th>Sana va soat</th>
-                            <th>Buyurtmachi</th>
-                            <th>Mahsulot</th>
-                            <th>Qayerdan olib kelish kerak</th>
-                            <th>Zarurati</th>
-                            <th id="adminActionHeader" style="display: none;">Boshqaruv (Admin)</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tasksTableBody">
-                        <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
-                                <div class="spinner-border text-warning spinner-border-sm me-2"></div> Ma'lumotlar yuklanmoqda...
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+        <!-- KARTALAR KONTEYNERI -->
+        <div id="tasksCardsContainer" class="row g-3">
+            <div class="col-12 text-center py-5 text-muted bg-white rounded-4 shadow-sm">
+                <div class="spinner-border text-warning spinner-border-sm me-2"></div> Ma'lumotlar yuklanmoqda...
             </div>
         </div>
     </main>
@@ -165,7 +245,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow rounded-4">
                 <div class="modal-header bg-dark text-warning">
-                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-cart-plus me-2"></i>Laboga yangi vazifa qo'shish</h5>
+                    <h5 class="modal-title fw-bold"><i class="fa-solid fa-cart-plus me-2"></i>Labo 011 ga yangi vazifa qo'shish</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <form id="addTaskForm">
@@ -281,7 +361,7 @@
         </div>
     </div>
 
-    <!-- 6. FOOTER (Asl sayt footeri bilan bir xil) -->
+    <!-- 6. FOOTER -->
     <footer id="contact" class="bg-dark text-white pt-5 pb-3 mt-auto">
         <div class="container">
             <div class="row g-4">
@@ -362,15 +442,12 @@
 
         function updateAdminUI() {
             const btn = document.getElementById('adminToggleBtn');
-            const th = document.getElementById('adminActionHeader');
             if (adminPin) {
                 btn.className = "btn btn-sm btn-success fw-bold";
                 btn.innerHTML = '<i class="fa-solid fa-unlock me-1"></i> Admin (Chiqish)';
-                th.style.display = "table-cell";
             } else {
                 btn.className = "btn btn-sm btn-outline-warning";
                 btn.innerHTML = '<i class="fa-solid fa-lock me-1"></i> Admin';
-                th.style.display = "none";
             }
         }
 
@@ -422,48 +499,68 @@
         });
 
         async function loadTasks() {
-            const tbody = document.getElementById('tasksTableBody');
+            const container = document.getElementById('tasksCardsContainer');
             try {
                 const res = await fetch(SCRIPT_URL);
                 const json = await res.json();
                 const activeItems = (json.data || []).filter(item => item.status === 'active');
 
                 if (activeItems.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-5 text-muted">Hozircha aktual vazifalar yo'q. Yangi vazifa qo'shish uchun pastdagi tugmani bosing.</td></tr>`;
+                    container.innerHTML = `<div class="col-12 text-center py-5 text-muted bg-white rounded-4 shadow-sm">Hozircha aktual vazifalar yo'q. Yangi vazifa qo'shish uchun pastdagi tugmani bosing.</div>`;
                     return;
                 }
 
-                tbody.innerHTML = activeItems.map((item, index) => {
+                container.innerHTML = activeItems.map((item, index) => {
                     let badgeClass = "badge-kerak";
-                    if (item.urgency === "Zaril") badgeClass = "badge-zaril";
-                    if (item.urgency.includes("Shu kunlarda")) badgeClass = "badge-shukunlarda";
+                    let borderClass = "border-kerak";
+                    if (item.urgency === "Zaril") {
+                        badgeClass = "badge-zaril";
+                        borderClass = "border-zaril";
+                    } else if (item.urgency.includes("Shu kunlarda")) {
+                        badgeClass = "badge-shukunlarda";
+                        borderClass = "border-shukunlarda";
+                    }
 
-                    const safeProd = item.product.replace(/'/g, "\\'").replace(/"/g, "&quot;");
-                    const adminCols = adminPin ? `
-                        <td class="text-nowrap">
-                            <button class="btn btn-sm btn-success me-1" onclick="openDoneModal('${item.id}', '${safeProd}')">
-                                <i class="fa-solid fa-check"></i> Bajarildi
+                    const safeProd = String(item.product || '').replace(/'/g, "\\'").replace(/"/g, "&quot;");
+                    const adminButtons = adminPin ? `
+                        <div class="d-flex gap-2 mt-3 pt-3 border-top">
+                            <button class="btn btn-success flex-fill fw-bold" onclick="openDoneModal('${item.id}', '${safeProd}')">
+                                <i class="fa-solid fa-check me-1"></i> Bajarildi
                             </button>
-                            <button class="btn btn-sm btn-danger" onclick="openRejectModal('${item.id}', '${safeProd}')">
-                                <i class="fa-solid fa-xmark"></i> Rad etildi
+                            <button class="btn btn-outline-danger flex-fill fw-bold" onclick="openRejectModal('${item.id}', '${safeProd}')">
+                                <i class="fa-solid fa-xmark me-1"></i> Rad etildi
                             </button>
-                        </td>
+                        </div>
                     ` : '';
 
                     return `
-                        <tr>
-                            <td class="fw-bold">${index + 1}</td>
-                            <td class="text-muted small text-nowrap">${formatDate(item.date)}</td>
-                            <td class="fw-semibold">${item.customer}</td>
-                            <td class="fw-bold text-dark">${item.product}</td>
-                            <td><i class="fa-solid fa-location-dot text-primary me-1"></i> ${item.location}</td>
-                            <td><span class="${badgeClass}">${item.urgency}</span></td>
-                            ${adminCols}
-                        </tr>
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <div class="card task-card ${borderClass} p-3 h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                        <span class="customer-badge"><i class="fa-solid fa-user me-1 text-secondary"></i> #${index + 1} · ${item.customer}</span>
+                                        <span class="${badgeClass}">${item.urgency}</span>
+                                    </div>
+                                    <div class="text-muted small mb-3">
+                                        <i class="fa-regular fa-clock me-1"></i> ${formatDate(item.date)}
+                                    </div>
+
+                                    <div class="info-row">
+                                        <span class="text-muted text-nowrap">Mahsulot:</span>
+                                        <strong class="text-dark text-end">${item.product}</strong>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="text-muted text-nowrap">Manzil:</span>
+                                        <strong class="text-primary text-end"><i class="fa-solid fa-location-dot me-1"></i>${item.location}</strong>
+                                    </div>
+                                </div>
+                                ${adminButtons}
+                            </div>
+                        </div>
                     `;
                 }).join('');
             } catch (err) {
-                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">Google Sheets bilan ulanishda xatolik yuz berdi.</td></tr>`;
+                container.innerHTML = `<div class="col-12 text-center py-4 text-danger bg-white rounded-4 shadow-sm">Google Sheets bilan ulanishda xatolik yuz berdi.</div>`;
             }
         }
 
